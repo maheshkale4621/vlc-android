@@ -17,6 +17,16 @@ for Audio and Video files and stream.
 - [Issues and feature requests](#issues-and-feature-requests)
 - [Support](#support)
 
+## Moviq fork
+
+Moviq is an independent downstream fork based on the VLC for Android source code by VideoLAN.
+The application keeps the upstream VLC Android architecture and user experience as its foundation.
+Moviq is not affiliated with or endorsed by VideoLAN.
+
+This fork changes the Android application ID to `com.moviq.player` and the displayed app name to `Moviq`.
+VLC for Android is distributed under GPLv2-or-later; Android dependencies make the application GPLv3 in practice.
+See [COPYING](COPYING) and the upstream project for applicable source and license notices.
+
 ## Project Structure
 
 Here are the current folders of vlc-android project:
