@@ -107,7 +107,9 @@ class SwipeToUnlockView : ConstraintLayout {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 onStartTouching.invoke()
-                holdAnimation?.cancel()
+                val previousAnimation = holdAnimation
+                holdAnimation = null
+                previousAnimation?.cancel()
                 val animation = ValueAnimator.ofInt(extremum, (width - extremum).coerceAtLeast(extremum))
                 holdAnimation = animation
                 animation.duration = 2000L
