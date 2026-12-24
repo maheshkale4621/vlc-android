@@ -1067,7 +1067,6 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
             hudBinding.playerOverlayLength.isEnabled = false
             hudBinding.playlistNext.isEnabled = false
             hudBinding.playlistPrevious.isEnabled = false
-            showUnlockButtonTemporarily()
             //make sure the title and unlock views are not conflicting with the cutout / gestures
             (playerUiContainer.layoutParams as? FrameLayout.LayoutParams)?.let {
                 if (AndroidUtil.isPOrLater) {
@@ -1086,6 +1085,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
         hideOverlay(true)
         player.lockBackButton = true
         player.isLocked = true
+        showUnlockButtonTemporarily()
         updateOrientationIcon()
         updateScreenshotButton()
     }
