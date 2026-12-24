@@ -137,11 +137,12 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
     private var overlayTimeout = 0
 
     private val hideUnlockButton = Runnable {
-        if (player.isLocked && ::hudBinding.isInitialized) hudBinding.swipeToUnlock.setGone()
+        if (::hudBinding.isInitialized) hudBinding.swipeToUnlock.setGone()
     }
 
     private fun showUnlockButtonTemporarily() {
-        if (!::hudBinding.isInitialized || !player.isLocked) return
+        if (!::hudBinding.isInitialized) return
+        hudBinding.swipeToUnlock.setLockedState(player.isLocked)
         hudBinding.swipeToUnlock.removeCallbacks(hideUnlockButton)
         hudBinding.swipeToUnlock.setVisible()
         hudBinding.swipeToUnlock.postDelayed(hideUnlockButton, 3000L)
@@ -457,7 +458,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
             if (player.isInPictureInPictureMode) return
             initOverlay()
             if (!::hudBinding.isInitialized) return
-            if (player.isLocked) showUnlockButtonTemporarily()
+            showUnlockButtonTemporarily()
             overlayTimeout = when {
                 service.playlistManager.videoStatsOn.value == true -> VideoPlayerActivity.OVERLAY_INFINITE
                 player.isTalkbackIsEnabled() -> VideoPlayerActivity.OVERLAY_INFINITE
