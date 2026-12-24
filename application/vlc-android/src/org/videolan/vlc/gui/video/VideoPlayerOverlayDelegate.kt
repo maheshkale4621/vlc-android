@@ -135,6 +135,17 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
 
 
     private var overlayTimeout = 0
+
+    private val hideUnlockButton = Runnable {
+        if (player.isLocked && ::hudBinding.isInitialized) hudBinding.swipeToUnlock.setGone()
+    }
+
+    private fun showUnlockButtonTemporarily() {
+        if (!::hudBinding.isInitialized || !player.isLocked) return
+        hudBinding.swipeToUnlock.removeCallbacks(hideUnlockButton)
+        hudBinding.swipeToUnlock.setVisible()
+        hudBinding.swipeToUnlock.postDelayed(hideUnlockButton, 3000L)
+    }
     private var wasPlaying = true
 
     lateinit var playToPause: AnimatedVectorDrawableCompat
@@ -446,6 +457,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
             if (player.isInPictureInPictureMode) return
             initOverlay()
             if (!::hudBinding.isInitialized) return
+            if (player.isLocked) showUnlockButtonTemporarily()
             overlayTimeout = when {
                 service.playlistManager.videoStatsOn.value == true -> VideoPlayerActivity.OVERLAY_INFINITE
                 player.isTalkbackIsEnabled() -> VideoPlayerActivity.OVERLAY_INFINITE
@@ -1055,7 +1067,7 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
             hudBinding.playerOverlayLength.isEnabled = false
             hudBinding.playlistNext.isEnabled = false
             hudBinding.playlistPrevious.isEnabled = false
-            hudBinding.swipeToUnlock.setVisible()
+            showUnlockButtonTemporarily()
             //make sure the title and unlock views are not conflicting with the cutout / gestures
             (playerUiContainer.layoutParams as? FrameLayout.LayoutParams)?.let {
                 if (AndroidUtil.isPOrLater) {
@@ -1089,6 +1101,8 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
         player.orientationMode.locked = orientationLockedBeforeLock
         player.requestedOrientation = player.getScreenOrientation(player.orientationMode)
         if (isHudBindingInitialized()) {
+            hudBinding.swipeToUnlock.removeCallbacks(hideUnlockButton)
+            hudBinding.swipeToUnlock.setGone()
             hudBinding.playerOverlayTime.isEnabled = true
             hudBinding.playerOverlaySeekbar.isEnabled = player.service?.isSeekable != false
             hudBinding.playerOverlayLength.isEnabled = true
