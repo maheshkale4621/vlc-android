@@ -72,15 +72,6 @@ class SwipeToUnlockView : ConstraintLayout {
         onUnlock = listener
     }
 
-    override fun performClick(): Boolean {
-        super.performClick()
-        if (::onStartTouching.isInitialized) onStartTouching.invoke()
-        if (::onStopTouching.isInitialized) onStopTouching.invoke()
-        if (::onUnlock.isInitialized) onUnlock.invoke()
-        setGone()
-        return true
-    }
-
     override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
         if (isDPADAllowed && keyCode in acceptedKeys) {
             performClick()
@@ -93,6 +84,11 @@ class SwipeToUnlockView : ConstraintLayout {
         LayoutInflater.from(context).inflate(R.layout.swipe_to_unlock, this, true)
         isClickable = true
         isFocusable = true
-        setOnClickListener { performClick() }
+        setOnClickListener {
+            if (::onStartTouching.isInitialized) onStartTouching.invoke()
+            if (::onStopTouching.isInitialized) onStopTouching.invoke()
+            if (::onUnlock.isInitialized) onUnlock.invoke()
+            setGone()
+        }
     }
 }
