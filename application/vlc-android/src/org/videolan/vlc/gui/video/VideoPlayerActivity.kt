@@ -1452,7 +1452,7 @@ open class VideoPlayerActivity : AppCompatActivity(), PlaybackService.Callback, 
 
     override fun previous() {
         service?.let { service ->
-            service.previous(false)
+            service.previous(true)
             overlayDelegate.showInfo(getString(R.string.previous), 1000)
             overlayDelegate.showOverlay()
         }
