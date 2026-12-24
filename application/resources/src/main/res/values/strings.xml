@@ -1280,7 +1280,8 @@
         <item quantity="one">Seek %1$d second forward</item>
         <item quantity="other">Seek %1$d seconds forward</item>
     </plurals>
-    <string name="open_vlc">Open VLC</string>
+    <string name="open_vlc">Open Moviq</string>
+    <string name="hold_to_unlock">Hold for 2 seconds to unlock</string>
     <string name="playing">Playing</string>
     <string name="disable_track">Disable track</string>
     <string name="ascending">Ascending</string>
