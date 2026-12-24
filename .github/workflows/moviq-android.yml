@@ -33,6 +33,11 @@ jobs:
           sdkmanager "build-tools;36.0.0"
           sdkmanager "ndk;21.4.7075529"
 
+      - name: Configure Git identity for VLC patching
+        run: |
+          git config --global user.name "Moviq Build"
+          git config --global user.email "build@users.noreply.github.com"
+
       - name: Fetch VLC native build sources and initialize Gradle
         run: ./buildsystem/compile.sh --init
         env:
