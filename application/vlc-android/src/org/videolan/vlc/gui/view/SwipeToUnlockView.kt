@@ -58,6 +58,7 @@ class SwipeToUnlockView : ConstraintLayout {
     private lateinit var onStopTouching: () -> Unit
     private lateinit var onUnlock: () -> Unit
     private lateinit var keyAnimation: ValueAnimator
+    private var holdAnimation: ValueAnimator? = null
     var isDPADAllowed = true
     set(value) {
         field = value
@@ -90,6 +91,7 @@ class SwipeToUnlockView : ConstraintLayout {
 
     override fun setVisibility(visibility: Int) {
         if (visibility == VISIBLE) {
+            holdAnimation?.cancel()
             unlocking = false
             if (extremum != 0) playStep(extremum)
             requestFocus()
@@ -98,35 +100,37 @@ class SwipeToUnlockView : ConstraintLayout {
     }
 
     override fun onTouchEvent(event: MotionEvent?): Boolean {
-        if (unlocking) return super.onTouchEvent(event)
-        event?.let {
-            val currentX = event.x.toInt().coerceAtLeast(extremum).coerceAtMost(width - extremum).run {
-                if (layoutDirection == LayoutDirection.RTL) width - this
-                else this
+        if (unlocking) return true
+        event ?: return true
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                onStartTouching.invoke()
+                holdAnimation?.cancel()
+                val animation = ValueAnimator.ofInt(extremum, (width - extremum).coerceAtLeast(extremum))
+                holdAnimation = animation
+                animation.duration = 2000L
+                animation.interpolator = AccelerateInterpolator()
+                animation.addUpdateListener { animator ->
+                    if (!unlocking) playStep(animator.animatedValue as Int)
+                }
+                animation.addListener(object : android.animation.AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: android.animation.Animator) {
+                        if (holdAnimation === animation && !unlocking) unlock()
+                    }
+                })
+                animation.start()
+                return true
             }
-
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    onStartTouching.invoke()
-                    return true
-                }
-                MotionEvent.ACTION_MOVE -> {
-
-                    if (currentX >= width - extremum) unlock()
-
-                    playStep(currentX)
-
-                    return true
-                }
-                MotionEvent.ACTION_UP -> {
-                    animateBack(currentX)
-                    onStopTouching.invoke()
-                    return true
-                }
-                else -> return true
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val currentX = holdAnimation?.animatedValue as? Int ?: extremum
+                holdAnimation?.cancel()
+                holdAnimation = null
+                if (!unlocking) animateBack(currentX)
+                onStopTouching.invoke()
+                return true
             }
+            else -> return true
         }
-        return super.onTouchEvent(event)
     }
 
     private fun animateBack(currentX: Int) {
@@ -187,6 +191,8 @@ class SwipeToUnlockView : ConstraintLayout {
     }
 
     private fun unlock() {
+        if (unlocking) return
+        holdAnimation = null
         unlocking = true
         onUnlock.invoke()
         setGone()
@@ -206,7 +212,7 @@ class SwipeToUnlockView : ConstraintLayout {
     }
 
     private fun updateText() {
-        currentText = if (!isDPADAllowed || !AndroidDevices.isTv) context.getString(R.string.swipe_unlock) else context.getString(R.string.swipe_unlock_no_touch)
+        currentText = if (!isDPADAllowed || !AndroidDevices.isTv) context.getString(R.string.hold_to_unlock) else context.getString(R.string.swipe_unlock_no_touch)
         swipeText.text = currentText
     }
 }
