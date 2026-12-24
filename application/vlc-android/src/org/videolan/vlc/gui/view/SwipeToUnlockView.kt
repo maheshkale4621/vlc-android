@@ -91,7 +91,9 @@ class SwipeToUnlockView : ConstraintLayout {
 
     override fun setVisibility(visibility: Int) {
         if (visibility == VISIBLE) {
-            holdAnimation?.cancel()
+            val previousAnimation = holdAnimation
+            holdAnimation = null
+            previousAnimation?.cancel()
             unlocking = false
             if (extremum != 0) playStep(extremum)
             requestFocus()
@@ -123,8 +125,9 @@ class SwipeToUnlockView : ConstraintLayout {
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 val currentX = holdAnimation?.animatedValue as? Int ?: extremum
-                holdAnimation?.cancel()
+                val animation = holdAnimation
                 holdAnimation = null
+                animation?.cancel()
                 if (!unlocking) animateBack(currentX)
                 onStopTouching.invoke()
                 return true
