@@ -655,6 +655,11 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
     fun setTitle(title: String?) {
         if (!::hudBinding.isInitialized) return
         hudRightBinding.playerOverlayTitle.text = title
+        if (player.isLocked) {
+            hudRightBinding.playerOverlayTitle.setGone()
+            hudRightBinding.playerOverlayTitleWarning.setGone()
+            return
+        }
         if (title?.startsWith("fd://") == false) {
             hudRightBinding.playerOverlayTitle.setVisible()
             hudRightBinding.playerOverlayTitleWarning.setGone()
@@ -1086,6 +1091,15 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
         hideOverlay(true)
         player.lockBackButton = true
         player.isLocked = true
+        if (isHudBindingInitialized()) {
+            hudBinding.playerOverlayTime.setGone()
+            hudBinding.playerOverlayLength.setGone()
+            hudBinding.playerOverlaySeekbar.setGone()
+        }
+        if (isHudRightBindingInitialized()) {
+            hudRightBinding.playerOverlayTitle.setGone()
+            hudRightBinding.playerOverlayTitleWarning.setGone()
+        }
         showUnlockButtonTemporarily()
         updateOrientationIcon()
         updateScreenshotButton()
@@ -1105,13 +1119,19 @@ class VideoPlayerOverlayDelegate (private val player: VideoPlayerActivity) {
             hudBinding.swipeToUnlock.removeCallbacks(hideUnlockButton)
             hudBinding.swipeToUnlock.setGone()
             hudBinding.playerOverlayTime.isEnabled = true
+            hudBinding.playerOverlayTime.setVisible()
             hudBinding.playerOverlaySeekbar.isEnabled = player.service?.isSeekable != false
+            hudBinding.playerOverlaySeekbar.setVisible()
             hudBinding.playerOverlayLength.isEnabled = true
+            hudBinding.playerOverlayLength.setVisible()
             hudBinding.playlistNext.isEnabled = true
             hudBinding.playlistPrevious.isEnabled = true
         }
         player.isShowing = false
         player.isLocked = false
+        if (isHudRightBindingInitialized()) {
+            setTitle(hudRightBinding.playerOverlayTitle.text?.toString())
+        }
         showOverlay()
         updateOrientationIcon()
         updateScreenshotButton()
