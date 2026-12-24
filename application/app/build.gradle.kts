@@ -125,7 +125,7 @@ android {
             }
 
             outputImpl?.versionCodeOverride = 10000000 + (variant.versionCode) + abiCode
-            var outputName = "VLC-Android-"
+            var outputName = "Moviq-"
             outputName += variant.versionName.replace(" ", "-")
             if (variant.buildType.name == "debug") outputName += "-debug"
             outputName += "-$abiName.apk"
