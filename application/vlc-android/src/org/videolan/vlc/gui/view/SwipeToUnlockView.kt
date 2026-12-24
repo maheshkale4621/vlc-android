@@ -26,6 +26,7 @@ import android.util.AttributeSet
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.ImageView
 import androidx.constraintlayout.widget.ConstraintLayout
 import org.videolan.tools.setGone
 import org.videolan.vlc.R
@@ -70,6 +71,13 @@ class SwipeToUnlockView : ConstraintLayout {
 
     fun setOnUnlockListener(listener: () -> Unit) {
         onUnlock = listener
+    }
+
+    fun setLockedState(locked: Boolean) {
+        findViewById<ImageView>(R.id.swipe_icon).setImageResource(
+            if (locked) R.drawable.ic_swipe_unlock else R.drawable.ic_moviq_lock
+        )
+        contentDescription = if (locked) "Unlock screen" else "Lock screen"
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
