@@ -453,7 +453,7 @@ class VideoGridFragment : MediaBrowserFragment<VideosViewModel>(), SwipeRefreshL
     }
 
     override fun onFabPlayClick(view: View) {
-        viewModel.playAll(activity)
+        MediaUtils.loadlastPlaylist(activity, PLAYLIST_TYPE_VIDEO)
     }
 
     private fun updateEmptyView() {
